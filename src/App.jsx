@@ -201,7 +201,7 @@ export default function App() {
         {results.map((item) => (
           <button key={item.id} className="group grid gap-2 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80 pb-4 text-left transition hover:-translate-y-1 hover:border-amber-300" onClick={() => setSelected(item)}>
             <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="block h-48 w-full bg-slate-900 object-cover transition duration-300 group-hover:scale-105" />
-            <span className="px-4 font-extrabold leading-snug">{item.title}</span>
+            <span className="line-clamp-2 px-4 font-extrabold leading-snug">{item.title}</span>
             <span className="px-4 text-sm text-stone-400">{item.date}{item.center ? ` · ${item.center}` : ''}</span>
           </button>
         ))}
@@ -229,11 +229,11 @@ export default function App() {
         <section className="pb-8">
           <h2 className="mb-3 text-2xl font-black">Your favorites</h2>
           {favorites.length === 0 ? <p className="text-stone-400">No favorites yet — open any photo and tap “Save to favorites.”</p> : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {favorites.map((item) => (
                 <button key={item.id} className="group grid gap-2 overflow-hidden rounded-2xl border border-amber-300/50 bg-slate-950/80 pb-4 text-left transition hover:-translate-y-1" onClick={() => setSelected(item)}>
                   <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="block h-48 w-full bg-slate-900 object-cover" />
-                  <span className="px-4 font-extrabold leading-snug">{item.title}</span>
+                  <span className="line-clamp-2 px-4 font-extrabold leading-snug">{item.title}</span>
                   <span className="px-4 text-sm text-stone-400">{item.date}</span>
                 </button>
               ))}
