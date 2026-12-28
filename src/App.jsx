@@ -4,12 +4,13 @@ import { COLLECTIONS, fetchApod, searchImages } from './api/nasa.js';
 export default function App() {
   const [apod, setApod] = useState(null);
   const [apodError, setApodError] = useState('');
-  const [query, setQuery] = useState('Perseverance rover Mars');
+  const [query, setQuery] = useState('Mars rover surface');
   const [input, setInput] = useState('');
   const [results, setResults] = useState([]);
   const [totalHits, setTotalHits] = useState(0);
   const [status, setStatus] = useState('loading');
   const [selected, setSelected] = useState(null);
+  const [filters, setFilters] = useState({ center: 'JPL', yearStart: '2021', photosOnly: true });
 
   useEffect(() => {
     fetchApod().then(setApod).catch((err) => setApodError(err.message));
@@ -18,7 +19,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     setStatus('loading');
-    searchImages(query)
+    searchImages(query, filters)
       .then(({ items, totalHits: total }) => {
         if (cancelled) return;
         setResults(items);
@@ -29,7 +30,7 @@ export default function App() {
         if (!cancelled) setStatus('error');
       });
     return () => { cancelled = true; };
-  }, [query]);
+  }, [query, filters]);
 
   function onSearch(event) {
     event.preventDefault();
@@ -70,7 +71,7 @@ export default function App() {
           <button
             key={collection.name}
             className={`grid gap-1 rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 hover:border-amber-300 ${query === collection.query ? 'border-amber-300 bg-amber-300/10' : 'border-slate-800 bg-slate-950/80'}`}
-            onClick={() => setQuery(collection.query)}
+            onClick={() => { setQuery(collection.query); setFilters(collection.filters ?? {}); }}
           >
             <strong>{collection.name}</strong>
             <span className="text-sm leading-6 text-stone-400">{collection.blurb}</span>
@@ -87,6 +88,46 @@ export default function App() {
         />
         <button type="submit" className="rounded-full bg-amber-300 px-7 py-3 font-black text-slate-950 transition hover:bg-amber-200">Search</button>
       </form>
+
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+        <label className="grid gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
+          From year
+          <input type="number" min="1950" max="2026" placeholder="Any" value={filters.yearStart ?? ''}
+            onChange={(e) => setFilters({ ...filters, yearStart: e.target.value })}
+            className="w-28 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-base text-stone-100 outline-none focus:border-amber-300" />
+        </label>
+        <label className="grid gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
+          To year
+          <input type="number" min="1950" max="2026" placeholder="Any" value={filters.yearEnd ?? ''}
+            onChange={(e) => setFilters({ ...filters, yearEnd: e.target.value })}
+            className="w-28 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-base text-stone-100 outline-none focus:border-amber-300" />
+        </label>
+        <label className="grid gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
+          Exact date
+          <input type="date" value={filters.exactDate ?? ''}
+            onChange={(e) => setFilters({ ...filters, exactDate: e.target.value, yearStart: e.target.value ? e.target.value.slice(0, 4) : filters.yearStart, yearEnd: e.target.value ? e.target.value.slice(0, 4) : filters.yearEnd })}
+            className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-base text-stone-100 outline-none focus:border-amber-300" />
+        </label>
+        <label className="grid gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
+          NASA center
+          <select value={filters.center ?? ''} onChange={(e) => setFilters({ ...filters, center: e.target.value })}
+            className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-base text-stone-100 outline-none focus:border-amber-300">
+            <option value="">All centers</option>
+            <option value="JPL">JPL — rovers &amp; deep space</option>
+            <option value="JSC">JSC — human spaceflight</option>
+            <option value="KSC">KSC — launches</option>
+            <option value="GSFC">GSFC — Hubble &amp; Earth</option>
+            <option value="HQ">HQ — headquarters</option>
+          </select>
+        </label>
+        <label className="flex cursor-pointer items-center gap-2 pb-2 font-bold text-stone-200">
+          <input type="checkbox" checked={Boolean(filters.photosOnly)}
+            onChange={(e) => setFilters({ ...filters, photosOnly: e.target.checked })}
+            className="h-5 w-5 accent-amber-300" />
+          Photos only — hide articles &amp; graphics
+        </label>
+        <button onClick={() => setFilters({})} className="pb-2 font-bold text-amber-300 hover:underline">Clear filters</button>
+      </div>
 
       <p className="text-stone-400">
         {status === 'ready' && `${totalHits.toLocaleString()} results for “${query}”`}

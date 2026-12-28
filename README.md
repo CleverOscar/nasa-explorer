@@ -14,6 +14,7 @@ Search and browse NASA imagery — Mars rovers, satellites, telescopes, Apollo, 
 
 - **Astronomy Picture of the Day** hero, fetched live from NASA
 - **Image search** across the NASA Image and Video Library
+- **Filters:** year range, exact date, NASA center (JPL/JSC/KSC/GSFC/HQ), and a photos-only toggle that hides articles, briefings, and graphics
 - **Curated collections:** Mars Rovers, Apollo, Artemis, Hubble, James Webb, Earth & ISS
 - **Detail view** with description, date, NASA center, NASA ID, and full-resolution link
 - Loading skeletons, empty states, and error states
@@ -58,7 +59,8 @@ npm run dev
 
 - [ ] APOD date browsing
 - [ ] EPIC full-disc Earth viewer
-- [ ] Search filters (media type, year, NASA center) and pagination
+- [x] Search filters (year range, exact date, NASA center, photos-only)
+- [ ] Pagination / load more
 - [ ] Favorites saved in the browser
 - [ ] Shareable search URLs
 

@@ -11,19 +11,29 @@ export async function fetchApod() {
   return item;
 }
 
-export async function searchImages(query, page = 1) {
+export async function searchImages(query, filters = {}, page = 1) {
   const params = new URLSearchParams({
     q: query,
-    media_type: 'image',
-    page_size: '24',
+    media_type: filters.mediaType || 'image',
+    page_size: '48',
     page: String(page),
   });
+  if (filters.yearStart) params.set('year_start', filters.yearStart);
+  if (filters.yearEnd) params.set('year_end', filters.yearEnd);
+  if (filters.center) params.set('center', filters.center);
+  if (filters.keywords) params.set('keywords', filters.keywords);
   const res = await fetch(`${IMAGE_LIBRARY}?${params}`);
   if (!res.ok) throw new Error(`Image search failed (${res.status})`);
   const json = await res.json();
-  const items = (json.collection?.items ?? [])
+  let items = (json.collection?.items ?? [])
     .map(normalizeItem)
     .filter((item) => item.thumbnail);
+  // The API filters by year only, so an exact date is applied client-side.
+  if (filters.exactDate) items = items.filter((item) => item.date === filters.exactDate);
+  if (filters.photosOnly) {
+    const articleWords = /briefing|press|conference|poster|illustration|artist|concept|infographic|diagram/i;
+    items = items.filter((item) => !articleWords.test(item.title));
+  }
   return {
     items,
     totalHits: json.collection?.metadata?.total_hits ?? items.length,
@@ -55,7 +65,7 @@ function stripHtml(html) {
 }
 
 export const COLLECTIONS = [
-  { name: 'Mars Rovers', query: 'Perseverance rover Mars', blurb: 'Perseverance, Curiosity, and the machines driving on Mars.' },
+  { name: 'Mars Rovers', query: 'Mars rover surface', filters: { center: 'JPL', yearStart: '2021', photosOnly: true }, blurb: 'Rovers on the Martian surface — JPL photos only, no articles.' },
   { name: 'Apollo', query: 'Apollo 11 Moon landing', blurb: 'The missions that put boots on the Moon.' },
   { name: 'Artemis', query: 'Artemis Moon mission', blurb: 'NASA\u2019s return to the Moon.' },
   { name: 'Hubble', query: 'Hubble Space Telescope nebula', blurb: 'Deep-space imagery from Hubble.' },
