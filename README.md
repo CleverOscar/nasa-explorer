@@ -21,12 +21,20 @@ Search and browse NASA imagery — Mars rovers, satellites, telescopes, Apollo, 
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| UI | React 19 |
-| Build tool | Vite 7 |
-| Data | NASA Image Library API, APOD API |
-| Hosting | GitHub Pages |
+| Layer | Technology | Notes |
+| --- | --- | --- |
+| UI library | React 19 | Component-based UI, hooks (`useState`, `useEffect`) for state and data fetching |
+| Language | JavaScript (ES modules) + JSX | No TypeScript |
+| Build tool / dev server | Vite 7 | `@vitejs/plugin-react` for JSX transform |
+| Styling | **Vanilla CSS** | Hand-written in `src/index.css` — no Tailwind, Bootstrap, or any CSS framework. CSS Grid/Flexbox, custom properties via plain values, media queries for responsiveness |
+| Data | NASA Image Library API, APOD API | REST + JSON, fetched client-side with the Fetch API |
+| State | React local state | No Redux/Zustand; favorites (roadmap) will use `localStorage` |
+| Routing | None (single view + modal) | Client-side view state only |
+| Hosting | GitHub Pages | Static build published from the `gh-pages` branch |
+| Version control | Git + GitHub | `main` = source, `gh-pages` = published build |
+| Runtime note | React/ReactDOM loaded via CDN import map in production | Keeps the published bundle small; source code is standard React and runs locally with `npm run dev` |
+
+**CSS answer:** all styles are vanilla, hand-written CSS in one file (`src/index.css`). No CSS framework, no preprocessor, no CSS-in-JS.
 
 ## Data Sources
 
