@@ -11,6 +11,35 @@ export async function fetchApod() {
   return item;
 }
 
+// Recent APOD entries for date browsing (newest first).
+export async function fetchRecentApods(count = 30) {
+  const res = await fetch(`${APOD}?per_page=${count}`);
+  if (!res.ok) throw new Error(`APOD request failed (${res.status})`);
+  return res.json();
+}
+
+// EPIC full-disc Earth imagery from DSCOVR. DEMO_KEY is rate-limited
+// (30/hour per IP); swap in a free personal key from api.nasa.gov for production.
+export async function fetchEpic() {
+  const res = await fetch('https://api.nasa.gov/EPIC/api/natural?api_key=DEMO_KEY');
+  if (!res.ok) throw new Error(`EPIC request failed (${res.status})`);
+  const items = await res.json();
+  return items.map((item) => {
+    const [datePart] = item.date.split(' ');
+    const [year, month, day] = datePart.split('-');
+    const base = `https://epic.gsfc.nasa.gov/archive/natural/${year}/${month}/${day}`;
+    return {
+      id: item.identifier,
+      caption: item.caption,
+      date: item.date,
+      lat: item.centroid_coordinates?.lat,
+      lon: item.centroid_coordinates?.lon,
+      thumb: `${base}/thumbs/${item.image}.jpg`,
+      full: `${base}/png/${item.image}.png`,
+    };
+  });
+}
+
 export async function searchImages(query, filters = {}, page = 1) {
   const params = new URLSearchParams({
     q: query,
@@ -31,9 +60,17 @@ export async function searchImages(query, filters = {}, page = 1) {
   // The API filters by year only, so an exact date is applied client-side.
   if (filters.exactDate) items = items.filter((item) => item.date === filters.exactDate);
   if (filters.photosOnly) {
-    const articleWords = /briefing|press|conference|poster|illustration|artist|concept|infographic|diagram/i;
+    const articleWords = /briefing|press|conference|poster|illustration|artist|concept|infographic|diagram|separation|eruption|smoke plume/i;
     items = items.filter((item) => !articleWords.test(item.title));
   }
+  // NASA returns near-identical entries; keep the first of each title+date.
+  const seen = new Set();
+  items = items.filter((item) => {
+    const key = `${item.title.toLowerCase()}|${item.date}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   return {
     items,
     totalHits: json.collection?.metadata?.total_hits ?? items.length,
@@ -52,7 +89,7 @@ function normalizeItem(raw) {
     date: data.date_created ? data.date_created.slice(0, 10) : '',
     center: data.center ?? '',
     keywords: data.keywords ?? [],
-    thumbnail,
+    thumbnail: thumbnail ? thumbnail.replace(/~(medium|large|orig)\./, '~small.') : thumbnail,
     // NASA asset URLs follow a pattern: swap the thumbnail size suffix for orig.
     original: thumbnail ? thumbnail.replace(/~(thumb|small|medium|large)\./, '~orig.') : null,
   };

@@ -57,12 +57,12 @@ npm run dev
 
 ## Roadmap
 
-- [ ] APOD date browsing
-- [ ] EPIC full-disc Earth viewer
+- [x] APOD date browsing (recent 30 days)
+- [x] EPIC full-disc Earth viewer
 - [x] Search filters (year range, exact date, NASA center, photos-only)
-- [ ] Pagination / load more
-- [ ] Favorites saved in the browser
-- [ ] Shareable search URLs
+- [x] Load-more pagination with duplicate filtering
+- [x] Favorites saved in the browser (localStorage)
+- [x] Shareable search URLs (?q= parameter)
 
 ## Author
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { COLLECTIONS, fetchApod, searchImages } from './api/nasa.js';
+import { COLLECTIONS, fetchApod, fetchEpic, fetchRecentApods, searchImages } from './api/nasa.js';
 
 export default function App() {
   const [apod, setApod] = useState(null);
@@ -11,10 +11,60 @@ export default function App() {
   const [status, setStatus] = useState('loading');
   const [selected, setSelected] = useState(null);
   const [filters, setFilters] = useState({ center: 'JPL', yearStart: '2021', photosOnly: true });
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [favorites, setFavorites] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('nasa-explorer-favorites') ?? '[]'); } catch { return []; }
+  });
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [recentApods, setRecentApods] = useState([]);
+  const [epic, setEpic] = useState([]);
+  const [epicError, setEpicError] = useState('');
 
   useEffect(() => {
     fetchApod().then(setApod).catch((err) => setApodError(err.message));
+    fetchRecentApods(30).then(setRecentApods).catch(() => {});
+    fetchEpic().then(setEpic).catch((err) => setEpicError(err.message));
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('q')) setQuery(params.get('q'));
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem('nasa-explorer-favorites', JSON.stringify(favorites));
+  }, [favorites]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('q', query);
+    window.history.replaceState(null, '', url);
+    setPage(1);
+  }, [query, filters]);
+
+  useEffect(() => {
+    function onKey(event) { if (event.key === 'Escape') setSelected(null); }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  function toggleFavorite(item) {
+    setFavorites((prev) => prev.some((fav) => fav.id === item.id)
+      ? prev.filter((fav) => fav.id !== item.id)
+      : [...prev, item]);
+  }
+
+  async function loadMore() {
+    setLoadingMore(true);
+    try {
+      const next = page + 1;
+      const { items } = await searchImages(query, filters, next);
+      setResults((prev) => {
+        const ids = new Set(prev.map((item) => item.id));
+        return [...prev, ...items.filter((item) => !ids.has(item.id))];
+      });
+      setPage(next);
+    } catch { /* keep current results */ }
+    setLoadingMore(false);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -54,7 +104,16 @@ export default function App() {
               <p className="text-xs font-extrabold uppercase tracking-[.18em] text-amber-300">Astronomy Picture of the Day · {apod.date}</p>
               <h1 className="my-2 text-4xl font-black leading-tight sm:text-5xl">{apod.title}</h1>
               <p className="leading-7 text-stone-300">{plainText(apod.explanation).slice(0, 420)}…</p>
-              <a href={apod.permalink} target="_blank" rel="noreferrer">Read the full story at NASA →</a>
+              <a href={apod.permalink} target="_blank" rel="noreferrer" className="font-bold text-amber-300 hover:underline">Read the full story at NASA →</a>
+              {recentApods.length > 1 && (
+                <label className="mt-4 grid gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
+                  Browse recent days
+                  <select value={apod.date} onChange={(e) => { const found = recentApods.find((item) => item.date === e.target.value); if (found) setApod(found); }}
+                    className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-base normal-case tracking-normal text-stone-100 outline-none focus:border-amber-300">
+                    {recentApods.map((item) => <option key={item.date} value={item.date}>{item.date} — {item.title}</option>)}
+                  </select>
+                </label>
+              )}
             </div>
           </>
         ) : (
@@ -89,7 +148,7 @@ export default function App() {
         <button type="submit" className="rounded-full bg-amber-300 px-7 py-3 font-black text-slate-950 transition hover:bg-amber-200">Search</button>
       </form>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
         <label className="grid gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
           From year
           <input type="number" min="1950" max="2026" placeholder="Any" value={filters.yearStart ?? ''}
@@ -155,12 +214,54 @@ export default function App() {
             <h2 className="mt-4 text-2xl font-black">{selected.title}</h2>
             <p className="px-4 text-sm text-stone-400">{selected.date}{selected.center ? ` · ${selected.center}` : ''} · NASA ID {selected.id}</p>
             <p>{selected.description.slice(0, 900)}{selected.description.length > 900 ? '…' : ''}</p>
+            <button onClick={() => toggleFavorite(selected)} className="mt-3 mr-4 rounded-full bg-amber-300 px-5 py-2 font-black text-slate-950 hover:bg-amber-200">
+              {favorites.some((fav) => fav.id === selected.id) ? '★ Saved — tap to remove' : '☆ Save to favorites'}
+            </button>
             {selected.original && (
               <a className="mt-3 inline-block font-extrabold text-amber-300 hover:underline" href={selected.original} target="_blank" rel="noreferrer">Open full-resolution image</a>
             )}
           </article>
         </div>
       )}
+
+      {showFavorites && (
+        <section className="pb-8">
+          <h2 className="mb-3 text-2xl font-black">Your favorites</h2>
+          {favorites.length === 0 ? <p className="text-stone-400">No favorites yet — open any photo and tap “Save to favorites.”</p> : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {favorites.map((item) => (
+                <button key={item.id} className="group grid gap-2 overflow-hidden rounded-2xl border border-amber-300/50 bg-slate-950/80 pb-4 text-left transition hover:-translate-y-1" onClick={() => setSelected(item)}>
+                  <img src={item.thumbnail} alt={item.title} loading="lazy" className="block h-48 w-full bg-slate-900 object-cover" />
+                  <span className="px-4 font-extrabold leading-snug">{item.title}</span>
+                  <span className="px-4 text-sm text-stone-400">{item.date}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {status === 'ready' && results.length < totalHits && (
+        <div className="pb-10 text-center">
+          <button onClick={loadMore} disabled={loadingMore} className="rounded-full bg-amber-300 px-8 py-3 font-black text-slate-950 transition hover:bg-amber-200 disabled:opacity-50">
+            {loadingMore ? 'Loading…' : 'Load more photos'}
+          </button>
+        </div>
+      )}
+
+      <section className="pb-10">
+        <h2 className="text-2xl font-black">Earth from DSCOVR <span className="text-amber-300">(EPIC)</span></h2>
+        <p className="text-stone-400">Full-disc Earth imagery from the EPIC camera, a million miles away.</p>
+        {epicError && <p className="text-stone-400">EPIC is rate-limited right now — try again in a bit.</p>}
+        <div className="mt-4 flex gap-4 overflow-x-auto pb-2">
+          {epic.map((item) => (
+            <a key={item.id} href={item.full} target="_blank" rel="noreferrer" className="w-44 shrink-0 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80 transition hover:border-amber-300">
+              <img src={item.thumb} alt={item.caption} loading="lazy" className="block h-44 w-full object-cover" />
+              <span className="block px-3 py-2 text-xs text-stone-400">{item.date}</span>
+            </a>
+          ))}
+        </div>
+      </section>
 
       <footer className="py-8 text-center text-sm text-stone-500">
         Built by Oscar Pacheco Ortiz · Data from NASA public APIs · Not affiliated with NASA
