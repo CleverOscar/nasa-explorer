@@ -42,7 +42,7 @@ export async function fetchEpic() {
 
 const searchCache = new Map();
 
-export async function searchImages(query, filters = {}, page = 1) {
+export async function searchImages(query, filters = {}, page = 1, signal) {
   const cacheKey = JSON.stringify([query, filters, page]);
   if (searchCache.has(cacheKey)) return searchCache.get(cacheKey);
   const params = new URLSearchParams({
@@ -55,7 +55,7 @@ export async function searchImages(query, filters = {}, page = 1) {
   if (filters.yearEnd) params.set('year_end', filters.yearEnd);
   if (filters.center) params.set('center', filters.center);
   if (filters.keywords) params.set('keywords', filters.keywords);
-  const res = await fetch(`${IMAGE_LIBRARY}?${params}`);
+  const res = await fetch(`${IMAGE_LIBRARY}?${params}`, { signal });
   if (!res.ok) throw new Error(`Image search failed (${res.status})`);
   const json = await res.json();
   let items = (json.collection?.items ?? [])
@@ -94,6 +94,7 @@ function normalizeItem(raw) {
     center: data.center ?? '',
     keywords: data.keywords ?? [],
     thumbnail: thumbnail ? thumbnail.replace(/~(medium|large|orig)\./, '~small.') : thumbnail,
+    srcSet: thumbnail ? ['small', 'medium', 'large'].map((size, i) => `${thumbnail.replace(/~(small|medium|large|orig)\./, `~${size}.`)} ${[400, 800, 1200][i]}w`).join(', ') : undefined,
     // NASA asset URLs follow a pattern: swap the thumbnail size suffix for orig.
     original: thumbnail ? thumbnail.replace(/~(thumb|small|medium|large)\./, '~orig.') : null,
   };
