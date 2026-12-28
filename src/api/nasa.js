@@ -114,3 +114,15 @@ export const COLLECTIONS = [
   { name: 'James Webb', query: 'James Webb Space Telescope', blurb: 'The newest eye on the early universe.' },
   { name: 'Earth & ISS', query: 'International Space Station Earth', blurb: 'Our planet from orbit.' },
 ];
+
+
+export const EVENTS = [
+  { name: 'Apollo 11 Moon Landing', date: '1969-07-20', blurb: 'First humans walk on the Moon.', query: 'Apollo 11 Moon landing', filters: { yearStart: '1969', yearEnd: '1969', photosOnly: true } },
+  { name: 'Hubble Launch', date: '1990-04-24', blurb: 'The telescope that changed astronomy lifts off.', query: 'Hubble Space Telescope launch', filters: { yearStart: '1990', yearEnd: '1990', photosOnly: true } },
+  { name: 'Curiosity Lands on Mars', date: '2012-08-06', blurb: 'Seven minutes of terror, then Gale Crater.', query: 'Curiosity rover Mars', filters: { center: 'JPL', yearStart: '2012', yearEnd: '2012', photosOnly: true } },
+  { name: 'Parker Solar Probe Launch', date: '2018-08-12', blurb: 'The fastest human-made object heads for the Sun.', query: 'Parker Solar Probe launch', filters: { yearStart: '2018', yearEnd: '2018', photosOnly: true } },
+  { name: 'Perseverance Lands on Mars', date: '2021-02-18', blurb: 'Jezero Crater touchdown, live cameras rolling.', query: 'Perseverance rover landing Mars', filters: { center: 'JPL', yearStart: '2021', yearEnd: '2021', photosOnly: true } },
+  { name: 'JWST First Images', date: '2022-07-12', blurb: 'Webb reveals the deepest infrared view of the universe.', query: 'James Webb first images', filters: { yearStart: '2022', yearEnd: '2022', photosOnly: true } },
+  { name: 'Artemis I Launch', date: '2022-11-16', blurb: 'Orion begins the return to the Moon.', query: 'Artemis I launch Orion', filters: { center: 'KSC', yearStart: '2022', yearEnd: '2022', photosOnly: true } },
+  { name: 'Voyager Golden Record', date: '1977-09-05', blurb: 'A message from Earth leaves the solar system.', query: 'Voyager Golden Record', filters: { yearStart: '1977', yearEnd: '1977', photosOnly: true } },
+];

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { COLLECTIONS, fetchApod, fetchEpic, fetchRecentApods, searchImages } from './api/nasa.js';
+import { COLLECTIONS, EVENTS, fetchApod, fetchEpic, fetchRecentApods, searchImages } from './api/nasa.js';
 
 export default function App() {
   const [apod, setApod] = useState(null);
@@ -253,6 +253,21 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <section className="pb-10">
+        <h2 className="text-2xl font-black">Historic <span className="text-amber-300">Events</span></h2>
+        <p className="text-stone-400">Milestones that changed spaceflight — tap one to see NASA's photos from that moment.</p>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {EVENTS.map((event) => (
+            <button key={event.name} onClick={() => { setInput(event.query); setQuery(event.query); setFilters(event.filters); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 text-left transition hover:-translate-y-1 hover:border-amber-300">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">{event.date}</span>
+              <span className="mt-1 block font-extrabold leading-snug">{event.name}</span>
+              <span className="mt-1 block text-sm text-stone-400">{event.blurb}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className="pb-10">
         <h2 className="text-2xl font-black">Earth from DSCOVR <span className="text-amber-300">(EPIC)</span></h2>
