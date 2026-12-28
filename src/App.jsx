@@ -24,7 +24,8 @@ export default function App() {
   useEffect(() => {
     fetchApod().then(setApod).catch((err) => setApodError(err.message));
     fetchRecentApods(30).then(setRecentApods).catch(() => {});
-    fetchEpic().then(setEpic).catch((err) => setEpicError(err.message));
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 800));
+    idle(() => fetchEpic().then(setEpic).catch((err) => setEpicError(err.message)));
     const params = new URLSearchParams(window.location.search);
     if (params.get('q')) setQuery(params.get('q'));
   }, []);
@@ -199,7 +200,7 @@ export default function App() {
         {status === 'loading' && Array.from({ length: 8 }).map((_, i) => <div key={i} className="min-h-[260px] animate-pulse rounded-2xl border border-slate-800 bg-slate-900/70" />)}
         {results.map((item) => (
           <button key={item.id} className="group grid gap-2 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80 pb-4 text-left transition hover:-translate-y-1 hover:border-amber-300" onClick={() => setSelected(item)}>
-            <img src={item.thumbnail} alt={item.title} loading="lazy" className="block h-48 w-full bg-slate-900 object-cover transition duration-300 group-hover:scale-105" />
+            <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="block h-48 w-full bg-slate-900 object-cover transition duration-300 group-hover:scale-105" />
             <span className="px-4 font-extrabold leading-snug">{item.title}</span>
             <span className="px-4 text-sm text-stone-400">{item.date}{item.center ? ` · ${item.center}` : ''}</span>
           </button>
@@ -231,7 +232,7 @@ export default function App() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {favorites.map((item) => (
                 <button key={item.id} className="group grid gap-2 overflow-hidden rounded-2xl border border-amber-300/50 bg-slate-950/80 pb-4 text-left transition hover:-translate-y-1" onClick={() => setSelected(item)}>
-                  <img src={item.thumbnail} alt={item.title} loading="lazy" className="block h-48 w-full bg-slate-900 object-cover" />
+                  <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="block h-48 w-full bg-slate-900 object-cover" />
                   <span className="px-4 font-extrabold leading-snug">{item.title}</span>
                   <span className="px-4 text-sm text-stone-400">{item.date}</span>
                 </button>
@@ -256,7 +257,7 @@ export default function App() {
         <div className="mt-4 flex gap-4 overflow-x-auto pb-2">
           {epic.map((item) => (
             <a key={item.id} href={item.full} target="_blank" rel="noreferrer" className="w-44 shrink-0 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80 transition hover:border-amber-300">
-              <img src={item.thumb} alt={item.caption} loading="lazy" className="block h-44 w-full object-cover" />
+              <img src={item.thumb} alt={item.caption} loading="lazy" decoding="async" className="block h-44 w-full object-cover" />
               <span className="block px-3 py-2 text-xs text-stone-400">{item.date}</span>
             </a>
           ))}

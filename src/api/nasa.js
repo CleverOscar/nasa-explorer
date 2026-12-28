@@ -40,7 +40,11 @@ export async function fetchEpic() {
   });
 }
 
+const searchCache = new Map();
+
 export async function searchImages(query, filters = {}, page = 1) {
+  const cacheKey = JSON.stringify([query, filters, page]);
+  if (searchCache.has(cacheKey)) return searchCache.get(cacheKey);
   const params = new URLSearchParams({
     q: query,
     media_type: filters.mediaType || 'image',
