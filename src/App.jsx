@@ -99,11 +99,11 @@ export default function App() {
         <a className="font-bold text-amber-300 no-underline hover:underline" href="https://github.com/CleverOscar/nasa-explorer" target="_blank" rel="noreferrer">GitHub</a>
       </header>
 
-      <section className="grid min-w-0 overflow-hidden rounded-3xl border border-slate-800 bg-slate-950/80 shadow-2xl shadow-black/40 md:grid-cols-[1.2fr_.8fr]">
+      <section className="grid min-w-0 overflow-hidden rounded-3xl border border-slate-800 bg-slate-950/80 shadow-2xl shadow-black/40 lg:grid-cols-[1.2fr_.8fr]">
         {apod ? (
           <>
             {apod.media_type === 'image' && apod.hdurl ? (
-              <img className="block h-full min-h-[340px] w-full object-cover" src={apod.hdurl} alt={apod.title} />
+              <img className="block h-72 w-full object-cover sm:h-96 lg:h-full lg:min-h-[340px]" src={apod.hdurl} alt={apod.title} />
             ) : null}
             <div className="min-w-0 p-6 md:py-8 md:pr-8">
               <p className="text-xs font-extrabold uppercase tracking-[.12em] sm:tracking-[.18em] text-amber-300">Astronomy Picture of the Day · {apod.date}</p>
