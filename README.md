@@ -17,7 +17,7 @@ Search and browse NASA imagery — Mars rovers, satellites, telescopes, Apollo, 
 - **Curated collections:** Mars Rovers, Apollo, Artemis, Hubble, James Webb, Earth & ISS
 - **Detail view** with description, date, NASA center, NASA ID, and full-resolution link
 - Loading skeletons, empty states, and error states
-- Responsive dark space theme with gold accents
+- Responsive dark space theme with gold accents, built with Tailwind CSS
 
 ## Tech Stack
 
@@ -26,7 +26,7 @@ Search and browse NASA imagery — Mars rovers, satellites, telescopes, Apollo, 
 | UI library | React 19 | Component-based UI, hooks (`useState`, `useEffect`) for state and data fetching |
 | Language | JavaScript (ES modules) + JSX | No TypeScript |
 | Build tool / dev server | Vite 7 | `@vitejs/plugin-react` for JSX transform |
-| Styling | **Vanilla CSS** | Hand-written in `src/index.css` — no Tailwind, Bootstrap, or any CSS framework. CSS Grid/Flexbox, custom properties via plain values, media queries for responsiveness |
+| Styling | **Tailwind CSS v4** | Utility-first classes in JSX for responsive, dynamic layout (breakpoints, hover states, transitions, backdrop blur). Loaded via CDN browser build; `src/index.css` only sets the page base/background |
 | Data | NASA Image Library API, APOD API | REST + JSON, fetched client-side with the Fetch API |
 | State | React local state | No Redux/Zustand; favorites (roadmap) will use `localStorage` |
 | Routing | None (single view + modal) | Client-side view state only |
@@ -34,7 +34,7 @@ Search and browse NASA imagery — Mars rovers, satellites, telescopes, Apollo, 
 | Version control | Git + GitHub | `main` = source, `gh-pages` = published build |
 | Runtime note | React/ReactDOM loaded via CDN import map in production | Keeps the published bundle small; source code is standard React and runs locally with `npm run dev` |
 
-**CSS answer:** all styles are vanilla, hand-written CSS in one file (`src/index.css`). No CSS framework, no preprocessor, no CSS-in-JS.
+**CSS answer:** styling is Tailwind CSS utility classes written directly in the JSX, with a small vanilla CSS base in `src/index.css` for the page background and font.
 
 ## Data Sources
 
