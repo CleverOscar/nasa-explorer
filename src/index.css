@@ -1,6 +1,7 @@
 @import "tailwindcss";
-/* Tailwind CSS (loaded via CDN in index.html) handles component styling.
+/* Tailwind CSS (built by Vite) handles component styling.
    This file only sets the page base. */
+html, body { overflow-x: hidden; }
 body {
   margin: 0;
   font-family: Inter, system-ui, -apple-system, sans-serif;

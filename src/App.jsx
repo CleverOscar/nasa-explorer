@@ -93,28 +93,28 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl overflow-x-clip px-4 py-5 sm:px-6">
       <header className="flex items-center justify-between py-2 pb-5">
         <div className="text-xl font-black tracking-wide">NASA <span className="text-amber-300">Explorer</span></div>
         <a className="font-bold text-amber-300 no-underline hover:underline" href="https://github.com/CleverOscar/nasa-explorer" target="_blank" rel="noreferrer">GitHub</a>
       </header>
 
-      <section className="grid overflow-hidden rounded-3xl border border-slate-800 bg-slate-950/80 shadow-2xl shadow-black/40 md:grid-cols-[1.2fr_.8fr]">
+      <section className="grid min-w-0 overflow-hidden rounded-3xl border border-slate-800 bg-slate-950/80 shadow-2xl shadow-black/40 md:grid-cols-[1.2fr_.8fr]">
         {apod ? (
           <>
             {apod.media_type === 'image' && apod.hdurl ? (
               <img className="block h-full min-h-[340px] w-full object-cover" src={apod.hdurl} alt={apod.title} />
             ) : null}
-            <div className="p-6 md:py-8 md:pr-8">
-              <p className="text-xs font-extrabold uppercase tracking-[.18em] text-amber-300">Astronomy Picture of the Day · {apod.date}</p>
+            <div className="min-w-0 p-6 md:py-8 md:pr-8">
+              <p className="text-xs font-extrabold uppercase tracking-[.12em] sm:tracking-[.18em] text-amber-300">Astronomy Picture of the Day · {apod.date}</p>
               <h1 className="my-2 text-4xl font-black leading-tight sm:text-5xl">{apod.title}</h1>
               <p className="leading-7 text-stone-300">{plainText(apod.explanation).slice(0, 420)}…</p>
               <a href={apod.permalink} target="_blank" rel="noreferrer" className="font-bold text-amber-300 hover:underline">Read the full story at NASA →</a>
               {recentApods.length > 1 && (
-                <label className="mt-4 grid gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
+                <label className="mt-4 grid min-w-0 gap-1 text-xs font-bold uppercase tracking-wider text-stone-400">
                   Browse recent days
                   <select value={apod.date} onChange={(e) => { const found = recentApods.find((item) => item.date === e.target.value); if (found) setApod(found); }}
-                    className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-base normal-case tracking-normal text-stone-100 outline-none focus:border-amber-300">
+                    className="w-full min-w-0 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-base normal-case tracking-normal text-stone-100 outline-none focus:border-amber-300">
                     {recentApods.map((item) => <option key={item.date} value={item.date}>{item.date} — {item.title}</option>)}
                   </select>
                 </label>
@@ -122,8 +122,8 @@ export default function App() {
             </div>
           </>
         ) : (
-          <div className="p-6 md:py-8 md:pr-8">
-            <p className="text-xs font-extrabold uppercase tracking-[.18em] text-amber-300">NASA Explorer</p>
+          <div className="min-w-0 p-6 md:py-8 md:pr-8">
+            <p className="text-xs font-extrabold uppercase tracking-[.12em] sm:tracking-[.18em] text-amber-300">NASA Explorer</p>
             <h1 className="my-2 text-4xl font-black leading-tight sm:text-5xl">{apodError ? 'Explore NASA imagery' : 'Loading today\u2019s picture…'}</h1>
             <p className="leading-7 text-stone-300">Search rovers, satellites, telescopes, and missions from NASA\u2019s public image library.</p>
           </div>
